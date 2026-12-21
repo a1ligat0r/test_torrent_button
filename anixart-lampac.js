@@ -2182,13 +2182,6 @@ function renderSVG(data, options = {}) {
                     }
                 });
 
-                // Дополнительный пункт поиска всего аниме через встроенный PidTor в Lampac.
-                selectItems.push({
-                    title: 'Торренты — Lampac',
-                    isLampacTorrent: true,
-                    selected: false
-                });
-
                 if (!selectItems.length) {
                     Lampa.Noty.show('Нет доступных источников');
                     return;
