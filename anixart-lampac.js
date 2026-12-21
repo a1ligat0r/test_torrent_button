@@ -2214,7 +2214,6 @@ function renderSVG(data, options = {}) {
                             var movie = {
                                 poster: torrentPoster,
                                 img: torrentPoster,
-                                background: torrentPoster,
                                 overview: release.description || '',
                                 title: torrentTitle,
                                 original_title: torrentOriginal,
