@@ -2202,63 +2202,77 @@ function renderSVG(data, options = {}) {
                 }
 
                 var epNumStr = targetEp ? (' (' + (targetEp.name || ((targetEp.position != null ? (targetEp.position + 1) : 1) + ' серия')) + ')') : '';
-                var selectTitle = 'Выберите озвучку / источник' + epNumStr;
 
+                // First level: keep Anixart playback sources grouped separately from torrent search.
                 Lampa.Select.show({
-                    title: selectTitle,
-                    items: selectItems,
-                    onSelect: function (sel) {
+                    title: 'Источники' + epNumStr,
+                    items: [
+                        { title: 'Anixart — онлайн', isAnixartSource: true, selected: true },
+                        { title: 'Торренты', isLampaTorrentSearch: true, selected: false }
+                    ],
+                    onSelect: function (choice) {
                         Lampa.Controller.toggle('content');
 
-                        if (sel && sel.isLampacTorrent) {
-                            var torrentTitle = release.title_ru || release.title || '';
-                            var torrentOriginal = release.title_original || torrentTitle;
-                            var torrentYear = release.year || 0;
+                        if (choice.isLampaTorrentSearch) {
+                            var torrentTitle = release.title_ru || release.title || titleRu || '';
+                            var torrentOriginal = release.title_original || release.title_en || torrentTitle;
+                            var torrentYear = String(release.year || '').slice(0, 4);
                             var movie = {
                                 title: torrentTitle,
                                 original_title: torrentOriginal,
-                                original_name: torrentOriginal,
                                 name: torrentTitle,
+                                original_name: torrentOriginal,
+                                release_date: torrentYear ? (torrentYear + '-01-01') : '',
+                                first_air_date: torrentYear ? (torrentYear + '-01-01') : '',
                                 year: torrentYear,
                                 original_language: 'ja'
                             };
-                            var torrentUrl = '{localhost}/lite/pidtor?title=' +
-                                encodeURIComponent(torrentTitle) +
-                                '&original_title=' + encodeURIComponent(torrentOriginal) +
-                                '&year=' + encodeURIComponent(torrentYear) +
-                                '&original_language=ja&serial=1&rjson=true';
 
                             Lampa.Activity.push({
-                                url: torrentUrl,
+                                url: '',
                                 title: 'Торренты — ' + torrentTitle,
-                                component: 'lampac',
+                                component: 'torrents',
+                                search: torrentOriginal || torrentTitle,
+                                search_one: torrentTitle,
+                                search_two: torrentOriginal || torrentTitle,
                                 movie: movie,
-                                balanser: 'pidtor'
+                                page: 1
                             });
                             return;
                         }
 
-                        var selectedType = sel.type;
-                        var selectedSource = sel.source;
+                        Lampa.Select.show({
+                            title: 'Anixart — выберите озвучку / источник' + epNumStr,
+                            items: selectItems,
+                            onSelect: function (sel) {
+                                Lampa.Controller.toggle('content');
 
-                        activeTypeId = selectedType.id;
-                        activeSourceId = selectedSource ? selectedSource.id : 0;
+                                var selectedType = sel.type;
+                                var selectedSource = sel.source;
 
-                        var dubLine = scroll.render().find('.anixart-dub-line');
-                        if (dubLine.length) {
-                            dubLine.find('.full-descr__tag').removeClass('active');
-                            dubLine.find('.full-descr__tag[data-type-id="' + selectedType.id + '"]').addClass('active');
-                        }
+                                activeTypeId = selectedType.id;
+                                activeSourceId = selectedSource ? selectedSource.id : 0;
 
-                        loadSourcesAndEpisodes(selectedType.id, activeSourceId, function (episodes) {
-                            if (!episodes || !episodes.length) return;
-                            if (targetEp) {
-                                var toPlay = episodes.find(function (e) {
-                                    return e.position === targetEp.position;
-                                }) || episodes[0];
-                                playEpisode(toPlay);
-                            } else {
-                                openEpisodesSelect(episodes, sel.title);
+                                var dubLine = scroll.render().find('.anixart-dub-line');
+                                if (dubLine.length) {
+                                    dubLine.find('.full-descr__tag').removeClass('active');
+                                    dubLine.find('.full-descr__tag[data-type-id="' + selectedType.id + '"]').addClass('active');
+                                }
+
+                                loadSourcesAndEpisodes(selectedType.id, activeSourceId, function (episodes) {
+                                    if (!episodes || !episodes.length) return;
+                                    if (targetEp) {
+                                        var toPlay = episodes.find(function (e) {
+                                            return e.position === targetEp.position;
+                                        }) || episodes[0];
+                                        playEpisode(toPlay);
+                                    } else {
+                                        openEpisodesSelect(episodes, sel.title);
+                                    }
+                                });
+                            },
+                            onBack: function () {
+                                openSourcesSelect(targetEp);
                             }
                         });
                     },
