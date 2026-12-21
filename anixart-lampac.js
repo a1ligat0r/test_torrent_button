@@ -2211,9 +2211,12 @@ function renderSVG(data, options = {}) {
                             var torrentOriginal = release.title_original || release.title_en || torrentTitle;
                             var torrentYear = String(release.year || '').slice(0, 4);
                             var torrentPoster = release.image || (release.poster ? 'https://s.anixmirai.com/posters/' + release.poster + '.jpg' : '');
+                            // Пропускаем постер через тот же CORS-прокси, который используется API Anixart.
+                            // Lampa загружает poster/img как Image и иначе получает CORS-ошибку при отрисовке фона.
+                            var torrentPosterProxy = torrentPoster ? CorsProxy.wrap(torrentPoster) : '';
                             var movie = {
-                                poster: torrentPoster,
-                                img: torrentPoster,
+                                poster: torrentPosterProxy,
+                                img: torrentPosterProxy,
                                 overview: release.description || '',
                                 title: torrentTitle,
                                 original_title: torrentOriginal,
