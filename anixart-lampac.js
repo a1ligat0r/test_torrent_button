@@ -801,8 +801,32 @@ function renderSVG(data, options = {}) {
         },
         wrap: function (url, base) {
             var b = (base || this.activeBase() || '').trim();
-            if (!b) return url;
-            if (b.indexOf('?') >= 0) return b + encodeURIComponent(url);
+            if (!b || !url) return url;
+
+            var encoded = encodeURIComponent(url);
+
+            // Поддержка шаблонов вида https://proxy/?url={url}
+            if (b.indexOf('{url}') >= 0) {
+                return b.replace(/\{url\}/g, encoded);
+            }
+
+            var queryIndex = b.indexOf('?');
+            if (queryIndex >= 0) {
+                var query = b.slice(queryIndex + 1);
+
+                // Прокси, у которых URL передаётся как значение параметра.
+                if (/(^|&)(url|uri|target|dest|destination)=/i.test(query)) {
+                    return b + encoded;
+                }
+
+                // Если адрес заканчивается на ? или &, сохраняем старый формат
+                // прокси, ожидающих просто закодированный URL после разделителя.
+                if (/[?&]$/.test(b)) return b + encoded;
+
+                // Для остальных query-based прокси добавляем параметр url.
+                return b + (b.charAt(b.length - 1) === '?' ? '' : '&') + 'url=' + encoded;
+            }
+
             if (b.charAt(b.length - 1) !== '/') b += '/';
             return b + url;
         }
