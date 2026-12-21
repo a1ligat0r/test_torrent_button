@@ -61,7 +61,9 @@
                     search: title,
                     search_one: title,
                     search_two: original || title,
-                    page: 1
+                    page: 1,
+                    // Force Lampac to open its PidTor torrent parser, not a regular online source.
+                    lampac_custom_select: 'pidtor'
                 });
             });
         }
