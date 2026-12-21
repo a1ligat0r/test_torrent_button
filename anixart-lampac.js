@@ -2210,7 +2210,11 @@ function renderSVG(data, options = {}) {
                             var torrentTitle = release.title_ru || release.title || titleRu || '';
                             var torrentOriginal = release.title_original || release.title_en || torrentTitle;
                             var torrentYear = String(release.year || '').slice(0, 4);
+                            var torrentPoster = release.image || (release.poster ? 'https://s.anixmirai.com/posters/' + release.poster + '.jpg' : '');
                             var movie = {
+                                poster: torrentPoster,
+                                img: torrentPoster,
+                                overview: release.description || '',
                                 title: torrentTitle,
                                 original_title: torrentOriginal,
                                 name: torrentTitle,
