@@ -801,32 +801,8 @@ function renderSVG(data, options = {}) {
         },
         wrap: function (url, base) {
             var b = (base || this.activeBase() || '').trim();
-            if (!b || !url) return url;
-
-            var encoded = encodeURIComponent(url);
-
-            // Поддержка шаблонов вида https://proxy/?url={url}
-            if (b.indexOf('{url}') >= 0) {
-                return b.replace(/\{url\}/g, encoded);
-            }
-
-            var queryIndex = b.indexOf('?');
-            if (queryIndex >= 0) {
-                var query = b.slice(queryIndex + 1);
-
-                // Прокси, у которых URL передаётся как значение параметра.
-                if (/(^|&)(url|uri|target|dest|destination)=/i.test(query)) {
-                    return b + encoded;
-                }
-
-                // Если адрес заканчивается на ? или &, сохраняем старый формат
-                // прокси, ожидающих просто закодированный URL после разделителя.
-                if (/[?&]$/.test(b)) return b + encoded;
-
-                // Для остальных query-based прокси добавляем параметр url.
-                return b + (b.charAt(b.length - 1) === '?' ? '' : '&') + 'url=' + encoded;
-            }
-
+            if (!b) return url;
+            if (b.indexOf('?') >= 0) return b + encodeURIComponent(url);
             if (b.charAt(b.length - 1) !== '/') b += '/';
             return b + url;
         }
@@ -2235,12 +2211,10 @@ function renderSVG(data, options = {}) {
                             var torrentOriginal = release.title_original || release.title_en || torrentTitle;
                             var torrentYear = String(release.year || '').slice(0, 4);
                             var torrentPoster = release.image || (release.poster ? 'https://s.anixmirai.com/posters/' + release.poster + '.jpg' : '');
-                            // Пропускаем постер через тот же CORS-прокси, который используется API Anixart.
-                            // Lampa загружает poster/img как Image и иначе получает CORS-ошибку при отрисовке фона.
-                            var torrentPosterProxy = torrentPoster ? CorsProxy.wrap(torrentPoster) : '';
                             var movie = {
-                                poster: torrentPosterProxy,
-                                img: torrentPosterProxy,
+                                poster: torrentPoster,
+                                img: torrentPoster,
+                                background: torrentPoster,
                                 overview: release.description || '',
                                 title: torrentTitle,
                                 original_title: torrentOriginal,
